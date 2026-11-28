@@ -717,17 +717,17 @@ test("preview *.vercel.app hosts receive X-Robots-Tag: noindex, and robots.txt a
   assert.equal(rules?.allow, "/")
 })
 
-test("the API, social-card images, and llms-full.txt answer noindex on every host; pages and llms.txt don't", async () => {
+test("the API and llms-full.txt answer noindex on every host; pages, social images, and llms.txt don't", async () => {
   const headerRules = await nextConfig.headers!()
   const everywhere = headerRules.filter(
     (rule) => !rule.has && rule.headers.some((h) => h.key.toLowerCase() === "x-robots-tag" && h.value === "noindex"),
   )
   const sources = new Set(everywhere.map((rule) => rule.source))
-  for (const source of ["/api/:path*", "/opengraph-image", "/:path*/opengraph-image", "/llms-full.txt"]) {
+  for (const source of ["/api/:path*", "/llms-full.txt"]) {
     assert.ok(sources.has(source), `missing noindex rule for ${source}`)
   }
   // Nothing broader: a rule like "/:path*" without a host condition would take the whole site out of search.
-  for (const source of sources) assert.ok(source.startsWith("/api/") || source.endsWith("opengraph-image") || source === "/llms-full.txt", source)
+  for (const source of sources) assert.ok(source.startsWith("/api/") || source === "/llms-full.txt", source)
 })
 
 test("the sitemap dates the source, license, method, and disclaimer pages by their own last revision", () => {
