@@ -156,7 +156,7 @@
       "value": 100,
       "low": 80,
       "high": 125,
-      "why": "HLDI's bodily-injury, PIP, and medical-payments figures measure how often claims happen (claim frequency), not overall losses, because injury severity takes too long to develop. To combine bodily-injury claim frequency with property-damage overall losses in a vehicle's liability factor, we assume a model's average injury claim severity is about average (1.00), with a 0.80 to 1.25 range to reflect the extra uncertainty."
+      "why": "HLDI's bodily-injury, PIP, and medical-payments figures measure how often claims happen (claim frequency), not overall losses. To combine bodily-injury claim frequency with property-damage overall losses in a vehicle's liability factor, we assume a model's average injury claim severity is about average (1.00), with a 0.80 to 1.25 range to reflect the extra uncertainty."
     }
   },
   "typical-start": {

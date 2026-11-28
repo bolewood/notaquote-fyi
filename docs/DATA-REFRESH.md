@@ -60,10 +60,10 @@ Work on a branch named `data-refresh-YEAR`. Commit after each step, so the histo
 
 ### 7. Vehicle loss results (HLDI)
 - If the January [HLDI annual refresh](#hldi-annual-refresh) already pulled this year's window, just confirm nothing new has come out since.
-- First check the permission status noted in `data/factors/sources/sources.json`. If IIHS said no, set `useHldiModels` to `false` in `data/factors/vehicle-families.json` and skip the rest of this step.
+- First confirm with the owner that the HLDI license is still in place. If it has ended, set `useHldiModels` to `false` in `data/factors/vehicle-families.json` and skip the rest of this step.
 - If HLDI has published newer model years, refresh the subset CSV (see the notes at the top of `scripts/derive-factors.ts`). Add families for new popular models to `vehicle-families.json`, then rebuild. The bias tests (911 > Mustang, Model Y > RAV4, and so on) will tell you if something went sideways.
 - **Car pages.** They move to the newest model year on their own; their addresses don't change. If `npm test` says a car in `data/car-pages.json` (or on the popular lists) lost its model-level loss data, first check whether the catalog renamed it (then fix the name, and keep the old address with `"slug"`). If it really has no loss results any more, its page would disappear and its address would return 404. Don't just drop it: add a permanent redirect for `/cars/<slug>` to `/cars` in `next.config.ts`, remove the car from the list, and move its slug out of `src/lib/seo-slugs.json` into that file's `"retired"` list, so the test knows it's on purpose.
-- **If IIHS said no** (`useHldiModels` is `false`): every car page, `/cars`, and the links to them go away together, and the teen guides and state pages switch to wording that doesn't name a single cheapest car. Build and click through `/guides` and a state page to check. Add the redirect above for `/cars/*` too.
+- **If the HLDI license has ended** (`useHldiModels` is `false`): every car page, `/cars`, and the links to them go away together, and the teen guides and state pages switch to wording that doesn't name a single cheapest car. Build and click through `/guides` and a state page to check. Add the redirect above for `/cars/*` too.
 
 ### 8. Everything else
 - **Fleet age:** if S&P's new figure crosses a band boundary, revisit `fleet-age-band` in `data/factors/assumptions.json`.
@@ -89,7 +89,7 @@ Work on a branch named `data-refresh-YEAR`. Commit after each step, so the histo
 
 HLDI publishes a new three-year window of insurance loss results by make and model every January (for example, 2023–25 models in January 2027). Work on a branch named `hldi-refresh-YEAR`, and commit after each step.
 
-1. **Check permission.** Read the permission note in `data/factors/sources/sources.json`. If HLDI or IIHS has asked us to stop, set `useHldiModels` to `false` in `data/factors/vehicle-families.json` and follow "If IIHS said no" in step 7 above instead.
+1. **Check the license.** Confirm with the owner that the HLDI license is still in place. If it has ended, set `useHldiModels` to `false` in `data/factors/vehicle-families.json` and follow "If the HLDI license has ended" in step 7 above instead. Either way, check that HLDI's credit and disclaimer (`src/lib/hldi-license.ts`) still show on How the math works, Where the numbers come from, Data licenses, the car pages, and the footer.
 2. **Fetch the new window.** Pull HLDI's newest "Insurance losses by make and model" results the same way as last time (the access method is noted on the `iihs-hldi` entry in `src/data/source-manifest.json`), including the class subtotals if HLDI published them. To re-pick which models we keep from a full download, run `npm run factors:build -- --hldi-full <losses.csv>` (see the `_readme` in `data/factors/vehicle-families.json`). Save the results as `data/factors/sources/hldi-YYYY-YY.csv` and `hldi-class-subtotals-YYYY-YY.csv`, in the same columns as last year's files (collision, comprehensive, property damage, and bodily injury; we don't use med pay or PIP). Don't edit HLDI's figures.
 3. **Register it.** Point the newest-window file name in `src/lib/factor-derivation.ts` (today `sources/hldi-2022-24.csv`) at the new file, and add its source entry (title, URL, `dataYear`, `checkedOn` set to the day you pulled it, and the same terms note) to `data/factors/sources/sources.json`. Update the file list in the `iihs-hldi` license note in `src/data/source-manifest.json`. Add families for new popular models to `vehicle-families.json`.
 4. **Rebuild factors.** Run `npm run factors:build`, then read the diff of `src/data/model-factors.json`. The bias tests (911 > Mustang, Model Y > RAV4, and so on) will tell you if something went sideways.
@@ -98,7 +98,7 @@ HLDI publishes a new three-year window of insurance loss results by make and mod
    - "What HLDI reports" names the new window, and each row's percent matches HLDI's published table (100 minus the index).
    - The ratings match HLDI's own. If HLDI changed its rating cutoffs, update `HLDI_RATING_BANDS` in `src/lib/hldi.ts`.
    - "What we estimate that means for price" reads sensibly, and the dollars match the figures above it.
-   - The worked example on `/methodology#why-percentages-differ` still reads right (it's generated from the Legacy page). If the Legacy no longer has model-level results, switch the example to another car and update `docs/hldi-review.md`.
+   - The worked example on `/methodology#why-percentages-differ` still reads right (it's generated from the Legacy page). If the Legacy no longer has model-level results, switch the example to another car.
 7. **Ship.** Add a CHANGELOG entry and a line on the What's changed page ("Car results now use HLDI's 2023–25 models"), open a PR titled "HLDI refresh (YEAR)", and tag the merge commit `data-YEAR.01`.
 
 ## Photo library

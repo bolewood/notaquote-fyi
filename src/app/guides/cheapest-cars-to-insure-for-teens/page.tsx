@@ -4,6 +4,7 @@ import { ArrowRight } from "lucide-react"
 import { Breadcrumbs } from "@/components/breadcrumbs"
 import { JsonLdScript } from "@/components/json-ld"
 import { TrustArticle } from "@/components/trust-article"
+import { HldiCredit } from "@/components/hldi-credit"
 import { SERVER_CATALOG } from "@/lib/agent-catalog"
 import { ratingPhrase } from "@/lib/car-content"
 import { carFigures, carPageFor, MODELS_ENABLED } from "@/lib/car-pages"
@@ -145,6 +146,7 @@ export default function TeenCarsGuide() {
             On these lists, {modelsWords(all.slice(0, 3))} cost the least to add a teen with, and {modelsWords(all.slice(-3))}{" "}
             the most. A newer car also costs more to replace, so an older version of the same model usually costs less.
           </p>
+          <HldiCredit />
         </>
       ) : (
         <p>

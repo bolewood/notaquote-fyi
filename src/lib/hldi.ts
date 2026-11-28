@@ -1,8 +1,8 @@
 /**
  * How we explain the Highway Loss Data Institute's (HLDI's) results, in
- * HLDI's own words first and then what we do with them. HLDI reviewed the
- * site and asked that it either match their published results or plainly
- * explain why it looks different. So every explanation here is built from
+ * HLDI's own words first and then what we do with them. HLDI asked that the
+ * site either match their published results or plainly explain why it looks
+ * different. So every explanation here is built from
  * the same values the engine uses (src/lib/factor-engine.ts); nothing is
  * typed in by hand. This file only explains; it never changes a price.
  */
@@ -24,8 +24,8 @@ export const HLDI_RATINGS = [
 export type HldiRating = (typeof HLDI_RATINGS)[number]
 
 /**
- * TODO(HLDI): provisional cutoffs, waiting for HLDI to confirm them (see
- * docs/hldi-review.md). Each band is the highest whole index (100 = an
+ * TODO(HLDI): provisional cutoffs, to be checked against HLDI's published
+ * ratings. Each band is the highest whole index (100 = an
  * average car) that still gets that rating: 50 or less is substantially
  * better, 51–79 better, 80–122 average, 123–149 worse, 150 or more
  * substantially worse.
@@ -396,8 +396,8 @@ export function hldiShortLine(report: HldiReport): string {
 
 /**
  * TODO(HLDI): when HLDI published each report, by source id ("2025-01-15").
- * HLDI's online tables don't show it, so it's empty until HLDI tells us
- * (see docs/hldi-review.md). Only dates added here are shown.
+ * HLDI's online tables don't show it, so it's empty until we know them.
+ * Only dates added here are shown.
  */
 export const HLDI_PUBLISHED: Readonly<Record<string, string>> = {}
 

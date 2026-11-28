@@ -6,7 +6,7 @@ It's time for the yearly data refresh. The full recipe, with commands, is in [do
 - [ ] **Price trend:** latest BLS CUUR0000SETE month pinned, `npm run factors:build`
 - [ ] **State rules:** scheduled changes applied; every state re-checked for new laws; `checkedOn` and `version` bumped
 - [ ] **Rate surveys:** each survey in `data/factors/sources/sources.json` checked for a new edition; factors rebuilt; big moves explained
-- [ ] **HLDI:** permission status checked; newer model years pulled in (or `useHldiModels` switched off)
+- [ ] **HLDI:** license still in place (ask the owner); newer model years pulled in (or `useHldiModels` switched off); credit and disclaimer still showing
 - [ ] **Everything else:** fleet age, source manifest, `MODEL_VERSION` if the math changed, help-wanted list
 - [ ] **Check:** lint, typecheck, test, build, `factors:build` leaves no diff, the site and the API clicked through
 - [ ] **Write it down:** `CHANGELOG.md` entry, What's changed page entry, README screenshots if the UI changed

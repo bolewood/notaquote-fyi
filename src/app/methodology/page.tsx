@@ -7,6 +7,7 @@ import { RecordTrustView } from "@/components/record-trust-view"
 import { TrustArticle } from "@/components/trust-article"
 import { DATA_UPDATED, MODEL_VERSION, SOURCE_COUNT } from "@/lib/copy"
 import { HLDI_FACTORS, OLDER_REPORTS } from "@/lib/hldi"
+import { HldiCredit } from "@/components/hldi-credit"
 import { estimate, FACTOR_BUNDLE, formatDollars, typicalStart } from "@/lib/factor-engine"
 import { estimateDollars, rangeDollars } from "@/lib/format"
 import { HelpWantedList } from "@/components/help-wanted-list"
@@ -136,8 +137,8 @@ export default function MethodologyPage() {
         insure, so we move the price up or down to match. These are loss results, not prices.
       </p>
 
-      {/* HLDI review text, to be replaced with HLDI's revised paragraph. */}
-      <div className="rounded-2xl bg-card p-5 ring-1 ring-border" data-testid="hldi-review-text">
+      {/* What HLDI publishes, in its own box so its wording can be updated on its own. */}
+      <div className="rounded-2xl bg-card p-5 ring-1 ring-border" data-testid="hldi-description">
         <p>
           HLDI publishes how each model&apos;s insurance losses compare with the average passenger vehicle in that model year range, for each coverage
           separately: overall losses (how often claims happen times how much they cost) for crash repairs (collision),
@@ -187,6 +188,7 @@ export default function MethodologyPage() {
         doesn&apos;t publish class averages, and widen the range. That&apos;s the &ldquo;Why&rdquo; you see when you tap a
         car on the Compare page.
       </p>
+      <HldiCredit />
 
       {legacy && legacyReport && legacyMeaning ? (
         <>

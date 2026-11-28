@@ -2,6 +2,8 @@ import Link from "next/link"
 import { MODELS_ENABLED } from "@/lib/car-page-links"
 import { DATA_UPDATED, PUBLISHER } from "@/lib/copy"
 import { GITHUB_REPO_URL } from "@/lib/suggest-fix"
+import { HldiCreditText } from "@/components/hldi-credit"
+import { HLDI_DISCLAIMER, HLDI_LICENSED, HLDI_US_ONLY } from "@/lib/hldi-license"
 
 const GROUPS: { heading: string; links: { href: string; label: string; external?: boolean; plain?: boolean }[] }[] = [
   {
@@ -78,6 +80,12 @@ export function SiteFooter() {
             </div>
           ))}
         </nav>
+        <div className="grid gap-1 border-t border-border pt-6 leading-relaxed text-muted-foreground lg:col-span-2" data-testid="footer-hldi">
+          <p>
+            {HLDI_LICENSED} Credit: <HldiCreditText /> {HLDI_US_ONLY}
+          </p>
+          <p>{HLDI_DISCLAIMER}</p>
+        </div>
       </div>
     </footer>
   )

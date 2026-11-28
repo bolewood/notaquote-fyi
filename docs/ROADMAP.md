@@ -54,7 +54,7 @@ Workstreams 1–6 are built and reviewed. What's left is ongoing data work, whic
 - Find public sources for the numbers that are still our best guesses (see "Five numbers that need a source" in CONTRIBUTING.md).
 - Add more states' rate-comparison guides, so factors rest on more than a handful of states.
 - Refresh the NAIC figures and the price-index trend when new editions come out.
-- HLDI vehicle data: permission requested from IIHS on September 22, 2026. If they say no, switch it off with `useHldiModels`.
+- HLDI vehicle data: used under license from the Highway Loss Data Institute. The credit and disclaimer the site must show are in `src/lib/hldi-license.ts`. If the license ends, switch it off with `useHldiModels`.
 
 ## Launch switches (owner decisions)
 - [x] Make the GitHub repository public.

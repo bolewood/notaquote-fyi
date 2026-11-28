@@ -16,6 +16,7 @@
  */
 import type { VehicleCatalog, VehiclePick } from "./catalog"
 import { CATALOG_VERSION, DATA_BUNDLE_VERSION, DISCLAIMER, MANIFEST_VERSION, MODEL_VERSION, SITE_ORIGIN } from "./copy"
+import { HLDI_NOTICE, HLDI_REPO_TERMS } from "./hldi-license"
 import {
   DEFAULT_SORT,
   buildRows,
@@ -752,6 +753,7 @@ export function handleCompare(catalog: VehicleCatalog, search: URLSearchParams):
         howToRead: HOW_TO_READ,
         disclaimer: DISCLAIMER,
         sources: sourcesFor(sourceIds),
+        dataCredit: HLDI_NOTICE,
         siteUrl: `${SITE_ORIGIN}${sitePath}`,
         siteUrlNote: SITE_URL_NOTE,
         related: compareRelated(driver, cars.map((car) => car.id), presetsUsed, defaultYear),
@@ -950,6 +952,7 @@ export function handleWhatIf(catalog: VehicleCatalog, search: URLSearchParams): 
         howToRead: HOW_TO_READ,
         disclaimer: DISCLAIMER,
         sources: sourcesFor(sourceIds),
+        dataCredit: HLDI_NOTICE,
         siteUrl: `${SITE_ORIGIN}${sitePath}`,
         siteUrlNote: SITE_URL_NOTE,
         related: whatIfRelated(driver, now, next, nowCar, nextCar, changes),
@@ -1133,7 +1136,8 @@ export function apiIndex() {
     disclaimer: DISCLAIMER,
     licenses: {
       code: "MIT",
-      data: "CC BY 4.0 (credit NotAQuote.FYI). Typical state prices: NAIC. Insurance loss results for each car (overall losses for damage, how often injury claims are filed): HLDI; for the HLDI source files in data/factors/sources/: These are HLDI's data, not covered by this project's MIT or CC BY 4.0 licenses; reusing them requires HLDI's permission. Third-party sources keep their own terms.",
+      data: "CC BY 4.0 (credit NotAQuote.FYI), for the data we compile. Typical state prices: NAIC. Insurance loss results for each car (overall losses for damage, how often injury claims are filed): HLDI. Third-party sources keep their own terms.",
+      hldi: `${HLDI_NOTICE} ${HLDI_REPO_TERMS}`,
       page: `${SITE_ORIGIN}/data-licenses`,
     },
     versions: VERSIONS,
