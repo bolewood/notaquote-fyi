@@ -34,6 +34,12 @@ import {
   faqJsonLd,
   GUIDES_CONTENT_UPDATED,
   HOME_CONTENT_UPDATED,
+  DISCLAIMER_CONTENT_UPDATED,
+  DISCLAIMER_UPDATED,
+  METHODOLOGY_CONTENT_UPDATED,
+  METHODOLOGY_UPDATED,
+  SOURCES_CONTENT_UPDATED,
+  SOURCES_UPDATED,
   homeJsonLd,
   jsonLdText,
   SITE_NAME,
@@ -709,6 +715,29 @@ test("preview *.vercel.app hosts receive X-Robots-Tag: noindex, and robots.txt a
   assert.equal(r.sitemap, "https://notaquote.fyi/sitemap.xml")
   const rules = Array.isArray(r.rules) ? r.rules[0] : r.rules
   assert.equal(rules?.allow, "/")
+})
+
+test("the API, social-card images, and llms-full.txt answer noindex on every host; pages and llms.txt don't", async () => {
+  const headerRules = await nextConfig.headers!()
+  const everywhere = headerRules.filter(
+    (rule) => !rule.has && rule.headers.some((h) => h.key.toLowerCase() === "x-robots-tag" && h.value === "noindex"),
+  )
+  const sources = new Set(everywhere.map((rule) => rule.source))
+  for (const source of ["/api/:path*", "/opengraph-image", "/:path*/opengraph-image", "/llms-full.txt"]) {
+    assert.ok(sources.has(source), `missing noindex rule for ${source}`)
+  }
+  // Nothing broader: a rule like "/:path*" without a host condition would take the whole site out of search.
+  for (const source of sources) assert.ok(source.startsWith("/api/") || source.endsWith("opengraph-image") || source === "/llms-full.txt", source)
+})
+
+test("the sitemap dates the source, license, method, and disclaimer pages by their own last revision", () => {
+  const byPath = new Map(sitemapEntries(catalog).map((entry) => [entry.url.replace("https://notaquote.fyi", "") || "/", entry.lastModified]))
+  for (const path of ["/sources", "/data-licenses"]) assert.equal(byPath.get(path), SOURCES_UPDATED, path)
+  assert.ok(SOURCES_UPDATED >= SOURCES_CONTENT_UPDATED)
+  assert.equal(byPath.get("/methodology"), METHODOLOGY_UPDATED)
+  assert.ok(METHODOLOGY_UPDATED >= METHODOLOGY_CONTENT_UPDATED)
+  assert.equal(byPath.get("/disclaimer"), DISCLAIMER_UPDATED)
+  assert.ok(DISCLAIMER_UPDATED >= DISCLAIMER_CONTENT_UPDATED)
 })
 
 test("shared text is left out of the measure by its markup, nothing else", () => {
