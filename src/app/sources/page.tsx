@@ -10,6 +10,7 @@ import { NHTSA_CATALOG_URL, FUEL_ECONOMY_CATALOG_URL, CATALOG_RETRIEVED_ON } fro
 import { longDate, SOURCE_COUNT } from "@/lib/copy"
 import { FACTOR_BUNDLE } from "@/lib/factor-engine"
 import { hldiDataLine, newestHldiWindow } from "@/lib/hldi"
+import { HldiCredit } from "@/components/hldi-credit"
 import { formatVerifiedDate, fullySourcedStateRules, sourcedStateRules, STATE_RULES, STATE_RULES_CHECKED_ON } from "@/lib/state-rules"
 import { CONTRIBUTING_URL, GITHUB_REPO_URL, suggestFixUrl } from "@/lib/suggest-fix"
 import { StatePicker } from "@/components/state-picker"
@@ -147,6 +148,7 @@ export default function SourcesPage() {
               )
             })}
           </ul>
+          {section.ids.includes("hldi-2022-24") ? <HldiCredit className="mt-4" /> : null}
         </section>
       ))}
       <section className="mt-8 max-w-2xl" aria-label="State laws">

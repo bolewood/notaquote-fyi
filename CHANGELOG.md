@@ -4,6 +4,17 @@ Every release that changes the data or the math goes here, newest first. The sit
 
 Data versions are date-stamped (`factors-YYYY-MM-DD`, `state-rules-YYYY-MM-DD`, `state-baselines-YYYY-MM-DD`, `catalog-YYYY-MM-DD`, `manifest-YYYY-MM-DD`). Annual refreshes are tagged `data-YYYY.MM`.
 
+## 2026-11-27: HLDI data used under license
+
+### Site
+- HLDI's insurance loss data is now used under license from the Highway Loss Data Institute. How the math works, Where the numbers come from, Data licenses, What this site is (and isn't), every car page, the teen car guide, and the footer show HLDI's credit, a note that its data covers US vehicles only, and HLDI's disclaimer. The calculator's "How we got this" panel carries the credit. The wording lives in `src/lib/hldi-license.ts`, and a test pins it.
+- The API's compare and what-if answers add `dataCredit`, and the index's `licenses` adds `hldi`. `llms.txt` says the same.
+- `DATA-LICENSE.md` now says plainly that HLDI's figures, including the copies in `src/data/model-factors.json`, are excluded from our MIT and CC BY 4.0 licenses.
+- Removed the wording that injury severity "takes too long to develop" from `assumptions.json` and the data notes.
+
+### Data
+- Only license and terms text changed in `sources.json`, `source-manifest.json`, and `model-factors.json`. No factor or price moved, and the bundle version is unchanged.
+
 ## 2026-11-15: The next four years for a new teen (`factors-2026-11-15`)
 
 ### Data

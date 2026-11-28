@@ -1,6 +1,7 @@
 import type { Estimate, StartKind } from "@/lib/factor-engine"
 import type { StateCode } from "@/lib/scenario"
 import { HldiChip, HldiLegend } from "@/components/charts/hldi-chip"
+import { HldiCreditText } from "@/components/hldi-credit"
 import { CreditLine } from "@/components/credit-line"
 import { hldiReport, hldiShortLine, priceMeaning } from "@/lib/hldi"
 import { basisLabel, sourceLinks } from "@/lib/pricing"
@@ -75,6 +76,9 @@ export function HowWeGotThis({
                         ))}
                       </ul>
                       <HldiLegend />
+                      <p data-testid="hldi-credit-line">
+                        Used under license. Credit: <HldiCreditText />
+                      </p>
                     </div>
                     <p>
                       {meaning.short}

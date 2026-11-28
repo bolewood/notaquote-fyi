@@ -3,6 +3,7 @@ import { pageMetadata } from "@/lib/site-meta"
 import Link from "next/link"
 import { RecordTrustView } from "@/components/record-trust-view"
 import { TrustArticle } from "@/components/trust-article"
+import { HldiCredit } from "@/components/hldi-credit"
 import { DISCLAIMER, PUBLISHER } from "@/lib/copy"
 
 export const metadata: Metadata = pageMetadata({
@@ -52,6 +53,13 @@ export default function DisclaimerPage() {
         here. Free to use, with no account required. <Link href="/about">Who made this, and why</Link>. Spot something
         wrong? <Link href="/corrections">Tell us</Link>.
       </p>
+
+      <h2>Insurance loss data</h2>
+      <p>
+        Our estimate for each car is based on the Highway Loss Data Institute&apos;s insurance loss data. Combining it with
+        other data and turning it into a price is our own work, not HLDI&apos;s.
+      </p>
+      <HldiCredit />
     </TrustArticle>
   )
 }

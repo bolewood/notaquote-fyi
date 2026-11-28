@@ -8,6 +8,7 @@ import { STATE_BASELINE_ATTRIBUTION } from "@/lib/state-baselines"
 import { STATE_RULES_CHECKED_ON } from "@/lib/state-rules"
 import { GITHUB_REPO_URL } from "@/lib/suggest-fix"
 import { CATALOG_RETRIEVED_ON, FUEL_ECONOMY_CATALOG_URL, NHTSA_CATALOG_URL } from "@/lib/catalog-meta"
+import { HldiCredit } from "@/components/hldi-credit"
 
 export const metadata: Metadata = pageMetadata({
   title: "Data licenses",
@@ -38,7 +39,8 @@ export default function DataLicensesPage() {
           <a href={`${GITHUB_REPO_URL}/blob/main/DATA-LICENSE.md`} rel="noreferrer">
             CC BY 4.0
           </a>
-          . Use it for anything; just give credit.
+          . Use it for anything; just give credit. That doesn&apos;t include HLDI&apos;s figures (see{" "}
+          <a href="#insurance-loss-data">Insurance loss data</a>).
         </li>
       </ul>
       <p>
@@ -75,18 +77,19 @@ export default function DataLicensesPage() {
         index for car insurance, which is public domain.
       </p>
 
-      <h2>Insurance loss data</h2>
+      <h2 id="insurance-loss-data">Insurance loss data</h2>
       <p>
         Our estimate for each car is based on the Highway Loss Data Institute&apos;s (HLDI) insurance loss data for the car
-        models we price. We credit HLDI and link to{" "}
+        models we price, used under license from HLDI. You can see{" "}
         <a href="https://www.iihs.org/research-areas/auto-insurance/insurance-losses-by-make-and-model" rel="noreferrer">
           HLDI&apos;s insurance loss results
-        </a>
-        , published by the Insurance Institute for Highway Safety (IIHS). We&apos;ve asked IIHS for permission to use this data
-        and are waiting to hear back. If they say no, we&apos;ll take it out. As for the HLDI source files in{" "}
-        <code>data/factors/sources/</code>: These are HLDI&apos;s data, not covered by this project&apos;s MIT or CC BY
-        4.0 licenses; reusing them requires HLDI&apos;s permission.
+        </a>{" "}
+        on the Insurance Institute for Highway Safety&apos;s site. HLDI&apos;s figures in this project (the source files in{" "}
+        <code>data/factors/sources/</code> and the copies carried in <code>src/data/model-factors.json</code>) are
+        HLDI&apos;s data. They&apos;re excluded from this project&apos;s MIT and CC BY 4.0 licenses, and no one else gets
+        any right to them from this project. To reuse them, ask HLDI.
       </p>
+      <HldiCredit />
 
       <h2>Car photos</h2>
       <p>

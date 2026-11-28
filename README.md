@@ -118,5 +118,6 @@ Everyone taking part agrees to the [Code of Conduct](CODE_OF_CONDUCT.md). To rep
 - **Code:** [MIT](LICENSE).
 - **Data we compile** (factors, state rules, research notes): [CC BY 4.0](DATA-LICENSE.md). Use it for anything; just give credit.
 - **Third-party sources** like NHTSA, FuelEconomy.gov, and state insurance departments keep their own terms. They're listed on the site's Data licenses page.
+- **Insurance loss data** is used under license from the Highway Loss Data Institute. HLDI's figures aren't covered by our MIT or CC BY 4.0 licenses, and we can't pass on any right to them ([details](DATA-LICENSE.md#hldis-insurance-loss-data-used-under-license-not-ours-to-share)). Credit: Highway Loss Data Institute, Arlington, Virginia USA. www.iihs.org. HLDI's data applies only to vehicles in the United States market. Use of the Data from the Highway Loss Data Institute does not constitute or imply its endorsement, recommendation or approval of NotAQuote.FYI (https://notaquote.fyi) or the Bolewood Group, LLC.
 
 Published by Bolewood Group, LLC, with help from contributors.

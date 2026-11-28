@@ -6,6 +6,7 @@ import { Breadcrumbs } from "@/components/breadcrumbs"
 import { CarHeroPhoto, CarThumb, GenerationPhoto, PhotoCreditsNote } from "@/components/car-photo"
 import { HldiChip, HldiLegend } from "@/components/charts/hldi-chip"
 import { averageBandNote, OLDER_REPORTS } from "@/lib/hldi"
+import { HldiCredit } from "@/components/hldi-credit"
 import { VehicleFixLink } from "@/components/how-we-got-this"
 import { JsonLdScript } from "@/components/json-ld"
 import { TrustArticle } from "@/components/trust-article"
@@ -312,6 +313,7 @@ export default async function CarPage({ params }: PageProps<"/cars/[slug]">) {
             )}
             .
           </p>
+          <HldiCredit shared />
         </>
       ) : null}
       {c.price ? (

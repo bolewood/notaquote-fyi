@@ -20,6 +20,7 @@ import {
 } from "./agent-api"
 import { PRESET_NAMES, presetWords } from "./agent-cars"
 import { DISCLAIMER } from "./copy"
+import { HLDI_NOTICE, HLDI_REPO_TERMS } from "./hldi-license"
 import { COMPARE_LIMIT } from "./compare-list"
 import { FACTOR_BUNDLE, FACTOR_FORMULA, formatDollars, publishedFactorGroups } from "./factor-engine"
 import { allStateBaselines, STATE_BASELINE_ATTRIBUTION } from "./state-baselines"
@@ -185,7 +186,8 @@ Answers depend only on the inputs and the data versions, so they're cached for a
 ## Credit and licenses
 
 - Code: MIT. Data we compile: CC BY 4.0; credit "NotAQuote.FYI".
-- Typical state prices: National Association of Insurance Commissioners (NAIC), 2022/2023 Auto Insurance Database Report. Insurance loss results for each car (overall losses for damage, how often injury claims are filed): Highway Loss Data Institute (HLDI); for the HLDI source files in \`data/factors/sources/\`: These are HLDI's data, not covered by this project's MIT or CC BY 4.0 licenses; reusing them requires HLDI's permission. Car list: NHTSA vPIC and FuelEconomy.gov. Third-party sources keep their own terms: ${url("/data-licenses")}
+- Typical state prices: National Association of Insurance Commissioners (NAIC), 2022/2023 Auto Insurance Database Report. Car list: NHTSA vPIC and FuelEconomy.gov. Third-party sources keep their own terms: ${url("/data-licenses")}
+- Insurance loss results for each car (overall losses for damage, how often injury claims are filed): ${HLDI_NOTICE} When you pass these results on, keep the credit with them. ${HLDI_REPO_TERMS} Each compare and what-if answer repeats this in \`dataCredit\`.
 
 ## More
 
