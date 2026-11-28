@@ -309,12 +309,23 @@ export const DATA_DATES = {
  * Bumped deliberately in commits that revise page copy or layout; never set
  * from `new Date()` at build time.
  */
-export const HOME_CONTENT_UPDATED = "2026-11-05"
+export const HOME_CONTENT_UPDATED = "2026-11-11"
 export const STATE_PAGES_CONTENT_UPDATED = "2026-11-15"
 export const CAR_PAGES_CONTENT_UPDATED = "2026-11-05"
 export const GUIDES_CONTENT_UPDATED = "2026-11-15"
 /** The /about page: who made the site and what they promise. A change to a promise bumps this. */
 export const ABOUT_CONTENT_UPDATED = "2026-11-05"
+
+/** How it works (/methodology): its explanations, not just the numbers it shows. */
+export const METHODOLOGY_CONTENT_UPDATED = "2026-11-27"
+/** The source and license pages (/sources, /data-licenses): their words, credits, and terms. */
+export const SOURCES_CONTENT_UPDATED = "2026-11-27"
+/** What this site is (and isn't) (/disclaimer). */
+export const DISCLAIMER_CONTENT_UPDATED = "2026-11-27"
+/** /privacy. */
+export const PRIVACY_CONTENT_UPDATED = "2026-11-05"
+/** /photo-credits: the list grows when photos are added. */
+export const PHOTO_CREDITS_CONTENT_UPDATED = "2026-11-11"
 
 /** The /what-we-dont-ask page's words and structure. */
 export const WHAT_WE_DONT_ASK_CONTENT_UPDATED = "2026-11-15"
@@ -338,4 +349,12 @@ export const CAR_PAGES_UPDATED = newest(ENGINE_UPDATED, CAR_PAGES_CONTENT_UPDATE
 export const GUIDES_UPDATED = newest(ENGINE_UPDATED, GUIDES_CONTENT_UPDATED)
 
 /** Pages that list every source (sources, data licenses). */
-export const SOURCES_UPDATED = newest(ENGINE_UPDATED, DATA_DATES.stateRules, DATA_DATES.sources)
+export const SOURCES_UPDATED = newest(ENGINE_UPDATED, DATA_DATES.stateRules, DATA_DATES.sources, SOURCES_CONTENT_UPDATED)
+
+/** /methodology: the engine plus the page's own explanations. */
+export const METHODOLOGY_UPDATED = newest(ENGINE_UPDATED, METHODOLOGY_CONTENT_UPDATED)
+
+/** Pages that change with their own words and the source list: /disclaimer, /privacy, /photo-credits. */
+export const DISCLAIMER_UPDATED = newest(DATA_DATES.sources, DISCLAIMER_CONTENT_UPDATED)
+export const PRIVACY_UPDATED = newest(DATA_DATES.sources, PRIVACY_CONTENT_UPDATED)
+export const PHOTO_CREDITS_UPDATED = newest(DATA_DATES.sources, PHOTO_CREDITS_CONTENT_UPDATED)
