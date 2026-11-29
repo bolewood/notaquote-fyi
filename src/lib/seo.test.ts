@@ -21,11 +21,13 @@ import { carPagePath, MODELS_ENABLED } from "./car-page-links"
 import { carFigures, carListings, carPages, carSlug, claimsYearPick, CLAIMS_YEARS } from "./car-pages"
 import { FACTOR_BUNDLE, nationalTypicalStart } from "./factor-engine"
 import { shownYearly } from "./format"
-import { GUIDES, teenCarsLead } from "./guides"
+import { GUIDES, guideModified, teenCarsLead } from "./guides"
 import { DEFAULT_SCENARIO, STATES } from "./scenario"
 import { decodeShareSearch } from "./share-link"
+import factorBundle from "@/data/model-factors.json"
 import {
   breadcrumbJsonLd,
+  canonicalUrl,
   CAR_PAGES_CONTENT_UPDATED,
   CAR_PAGES_UPDATED,
   DATA_DATES,
@@ -33,7 +35,9 @@ import {
   ENGINE_UPDATED,
   faqJsonLd,
   GUIDES_CONTENT_UPDATED,
+  GUIDES_UPDATED,
   HOME_CONTENT_UPDATED,
+  HOME_UPDATED,
   DISCLAIMER_CONTENT_UPDATED,
   DISCLAIMER_UPDATED,
   METHODOLOGY_CONTENT_UPDATED,
@@ -469,18 +473,32 @@ test("the sitemap lists every indexable page once, with a real date that reflect
   assert.equal(new Set(urls).size, urls.length, "a page is listed twice")
   const byPath = new Map(entries.map((entry) => [toPath(entry.url), entry.lastModified]))
   const today = todayIso()
+  const factorVersionDate = factorBundle.version.replace(/^factors-/, "")
+  assert.ok(isIsoDate(factorVersionDate), `factor bundle version ${factorBundle.version} has no date stamp`)
+  assert.ok(DATA_DATES.factors >= factorBundle.checkedOn)
+  assert.ok(DATA_DATES.factors >= factorVersionDate, "lastmod data dates must follow the factor bundle version, not only checkedOn")
   for (const entry of entries) {
     assert.ok(isIsoDate(entry.lastModified), `invalid date ${entry.lastModified} for ${entry.url}`)
     assert.ok(entry.lastModified <= today, `${entry.url} has future lastModified ${entry.lastModified} (> ${today})`)
     assert.ok(entry.lastModified >= DATA_DATES.sources, `${entry.url} lastModified ${entry.lastModified} is older than base data`)
+    assert.ok(!/opengraph-image|\/api\/|llms/.test(toPath(entry.url)), `${entry.url} is not an indexable page`)
   }
-  assert.equal(byPath.get("/"), HOME_CONTENT_UPDATED)
+  assert.equal(byPath.get("/"), HOME_UPDATED)
+  assert.ok(HOME_UPDATED >= HOME_CONTENT_UPDATED)
+  assert.ok(HOME_UPDATED >= ENGINE_UPDATED)
   assert.equal(byPath.get("/states"), STATE_PAGES_UPDATED)
-  assert.equal(STATE_PAGES_UPDATED, STATE_PAGES_CONTENT_UPDATED)
+  assert.ok(STATE_PAGES_UPDATED >= STATE_PAGES_CONTENT_UPDATED)
   assert.ok(STATE_PAGES_UPDATED >= ENGINE_UPDATED && STATE_PAGES_UPDATED >= DATA_DATES.stateRules)
-  assert.equal(byPath.get("/guides"), GUIDES_CONTENT_UPDATED)
+  assert.equal(byPath.get("/guides"), GUIDES_UPDATED)
+  assert.ok(GUIDES_UPDATED >= GUIDES_CONTENT_UPDATED)
   const listed = new Set(urls)
+  const expected = new Set<string>()
+  for (const path of staticPagePaths()) {
+    if (path === "/cars" && carPages(catalog).length === 0) continue
+    expected.add(path)
+  }
   for (const { state } of stateParams()) {
+    expected.add(`/states/${state}`)
     assert.ok(listed.has(`/states/${state}`), state)
     assert.equal(byPath.get(`/states/${state}`), STATE_PAGES_UPDATED, state)
   }
@@ -488,21 +506,28 @@ test("the sitemap lists every indexable page once, with a real date that reflect
   for (const { slug } of carParams()) {
     assert.equal(listed.has(`/cars/${slug}`), !noindex.has(slug), slug)
     if (!noindex.has(slug)) {
+      expected.add(`/cars/${slug}`)
       assert.equal(byPath.get(`/cars/${slug}`), CAR_PAGES_UPDATED, slug)
-      assert.equal(CAR_PAGES_UPDATED, CAR_PAGES_CONTENT_UPDATED)
+      assert.ok(CAR_PAGES_UPDATED >= CAR_PAGES_CONTENT_UPDATED)
       assert.ok(CAR_PAGES_UPDATED >= ENGINE_UPDATED)
     }
   }
   for (const guide of GUIDES) {
+    expected.add(guide.path)
     assert.ok(listed.has(guide.path), guide.path)
-    assert.equal(byPath.get(guide.path), GUIDES_CONTENT_UPDATED, guide.path)
+    assert.equal(byPath.get(guide.path), guideModified(guide), guide.path)
   }
   assert.equal(listed.has("/cars"), carPages(catalog).length > 0)
-  if (carPages(catalog).length > 0) assert.equal(byPath.get("/cars"), CAR_PAGES_UPDATED)
+  if (carPages(catalog).length > 0) {
+    expected.add("/cars")
+    assert.equal(byPath.get("/cars"), CAR_PAGES_UPDATED)
+  }
   assert.ok(!listed.has("/llms.txt") && !listed.has("/llms-full.txt"))
-  for (const path of staticPagePaths()) {
-    if (path === "/cars" && carPages(catalog).length === 0) continue
+  for (const path of expected) {
     assert.ok(listed.has(path), `${path} is missing from the sitemap`)
+  }
+  for (const path of listed) {
+    assert.ok(expected.has(path), `${path} is in the sitemap but is not an indexable page`)
   }
 })
 
@@ -516,6 +541,21 @@ function staticPagePaths(dir = join(process.cwd(), "src/app"), prefix = ""): str
       paths.push(...staticPagePaths(full, `${prefix}/${name}`))
     } else if (name === "page.tsx") {
       paths.push(prefix || "/")
+    }
+  }
+  return paths
+}
+
+/** Header `source` for each opengraph-image.tsx: "/states/:state/opengraph-image". */
+function ogImageHeaderSources(dir = join(process.cwd(), "src/app"), prefix = ""): string[] {
+  const paths: string[] = []
+  for (const name of readdirSync(dir)) {
+    const full = join(dir, name)
+    if (statSync(full).isDirectory()) {
+      const segment = name.startsWith("[") && name.endsWith("]") ? `:${name.slice(1, -1)}` : name
+      paths.push(...ogImageHeaderSources(full, `${prefix}/${segment}`))
+    } else if (name === "opengraph-image.tsx") {
+      paths.push(`${prefix}/opengraph-image`)
     }
   }
   return paths
@@ -549,14 +589,18 @@ const STATIC_PAGES = [
   "guides/cheapest-cars-to-insure-for-teens/page",
 ]
 
+function pageFileToPath(page: string): string {
+  return page === "page" ? "/" : `/${page.replace(/\/page$/, "")}`
+}
+
 async function everyPageMetadata(): Promise<{ path: string; metadata: Metadata }[]> {
   const all: { path: string; metadata: Metadata }[] = []
   for (const page of STATIC_PAGES) {
     const mod = (await import(`../app/${page}`)) as { metadata: Metadata }
-    all.push({ path: page, metadata: mod.metadata })
+    all.push({ path: pageFileToPath(page), metadata: mod.metadata })
   }
-  for (const { state } of stateParams()) all.push({ path: state, metadata: await stateMetadata({ params: Promise.resolve({ state }) } as never) })
-  for (const { slug } of carParams()) all.push({ path: slug, metadata: await carMetadata({ params: Promise.resolve({ slug }) } as never) })
+  for (const { state } of stateParams()) all.push({ path: `/states/${state}`, metadata: await stateMetadata({ params: Promise.resolve({ state }) } as never) })
+  for (const { slug } of carParams()) all.push({ path: `/cars/${slug}`, metadata: await carMetadata({ params: Promise.resolve({ slug }) } as never) })
   return all
 }
 
@@ -568,13 +612,13 @@ test("every page has a unique title of at most 60 characters and a description o
     assert.ok(titles[index].length <= TITLE_MAX, `${page.path}: "${titles[index]}" is ${titles[index].length} characters`)
     const description = String(page.metadata.description ?? "")
     assert.ok(description.length > 50 && description.length <= DESCRIPTION_MAX, `${page.path}: description is ${description.length} characters`)
-    assert.ok(page.metadata.alternates?.canonical, `${page.path} has no canonical address`)
+    assert.equal(page.metadata.alternates?.canonical, canonicalUrl(page.path), `${page.path} canonical must be its own address`)
   }
   // The answer goes in the title when it fits (the figure changes with each data refresh).
-  assert.match(fullTitle(pages.find((page) => page.path === "ohio")!.metadata), /^How much is car insurance in Ohio\? About \$[\d,]+ a year$/)
-  assert.match(fullTitle(pages.find((page) => page.path === "district-of-columbia")!.metadata), /^How much is car insurance in DC\? About \$[\d,]+ a year$/)
+  assert.match(fullTitle(pages.find((page) => page.path === "/states/ohio")!.metadata), /^How much is car insurance in Ohio\? About \$[\d,]+ a year$/)
+  assert.match(fullTitle(pages.find((page) => page.path === "/states/district-of-columbia")!.metadata), /^How much is car insurance in DC\? About \$[\d,]+ a year$/)
   // Car pages lead with the words people search, then the figure.
-  assert.match(fullTitle(pages.find((page) => page.path === "ford-escape")!.metadata), /^\d{4} Ford Escape insurance cost: about \$[\d,]+ a year$/)
+  assert.match(fullTitle(pages.find((page) => page.path === "/cars/ford-escape")!.metadata), /^\d{4} Ford Escape insurance cost: about \$[\d,]+ a year$/)
 })
 
 test("state page titles, H1s, and FAQs answer the cost question with figures from StateFigures", async () => {
@@ -715,19 +759,25 @@ test("preview *.vercel.app hosts receive X-Robots-Tag: noindex, and robots.txt a
   assert.equal(r.sitemap, "https://notaquote.fyi/sitemap.xml")
   const rules = Array.isArray(r.rules) ? r.rules[0] : r.rules
   assert.equal(rules?.allow, "/")
+  assert.equal(rules?.disallow, "/api/")
+  const disallows = [rules?.disallow].flat()
+  assert.ok(!disallows.some((path) => String(path).includes("opengraph-image")), "social-card images must stay fetchable")
 })
 
-test("the API and llms-full.txt answer noindex on every host; pages, social images, and llms.txt don't", async () => {
+test("the API, llms-full.txt, and social-card images answer noindex on every host; pages and llms.txt don't", async () => {
   const headerRules = await nextConfig.headers!()
   const everywhere = headerRules.filter(
     (rule) => !rule.has && rule.headers.some((h) => h.key.toLowerCase() === "x-robots-tag" && h.value === "noindex"),
   )
   const sources = new Set(everywhere.map((rule) => rule.source))
-  for (const source of ["/api/:path*", "/llms-full.txt"]) {
+  const ogSources = ogImageHeaderSources()
+  for (const source of ["/api/:path*", "/llms-full.txt", ...ogSources]) {
     assert.ok(sources.has(source), `missing noindex rule for ${source}`)
   }
   // Nothing broader: a rule like "/:path*" without a host condition would take the whole site out of search.
-  for (const source of sources) assert.ok(source.startsWith("/api/") || source === "/llms-full.txt", source)
+  for (const source of sources) {
+    assert.ok(source.startsWith("/api/") || source === "/llms-full.txt" || source.includes("opengraph-image"), source)
+  }
 })
 
 test("the sitemap dates the source, license, method, and disclaimer pages by their own last revision", () => {
