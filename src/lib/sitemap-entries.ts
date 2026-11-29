@@ -1,9 +1,10 @@
 /**
- * Every page in sitemap.xml, with the date its data last changed (from the
- * data files' own check dates, not the build date, so a rebuild with the same
- * data doesn't look like new content). Tested against the pages Next.js
- * generates (src/lib/seo.test.ts). The llms.txt guides aren't pages for
- * people, so they aren't listed; every page head links to /llms.txt.
+ * Every indexable page in sitemap.xml: the home and hub pages, the guides,
+ * every state page, every car page that isn't noindexed, and the supporting
+ * canonical pages (method, sources, about, and the rest). lastmod is the
+ * newest of that page's data date and content revision, never the build
+ * date. Tested against the pages Next.js generates (src/lib/seo.test.ts).
+ * API routes, social-card images, and the llms.txt guides aren't listed.
  */
 import type { VehicleCatalog } from "./catalog"
 import { noindexCarSlugs } from "./car-content"

@@ -7,11 +7,11 @@
 import type { Metadata } from "next"
 import factorBundle from "@/data/model-factors.json"
 import sourceManifest from "@/data/source-manifest.json"
-import { CATALOG_RETRIEVED_ON } from "./catalog-meta"
+import { CATALOG_RETRIEVED_ON, CATALOG_VERSION } from "./catalog-meta"
 import { PUBLISHER, SITE_ORIGIN } from "./copy"
-import { STATE_BASELINE_DATA_YEAR, STATE_BASELINE_SOURCES, STATE_BASELINES_CHECKED_ON } from "./state-baselines"
-import { STATE_RULES_CHECKED_ON } from "./state-rules"
-import { RATING_RULES_CHECKED_ON } from "./rating-rules"
+import { STATE_BASELINE_DATA_YEAR, STATE_BASELINE_SOURCES, STATE_BASELINES_CHECKED_ON, STATE_BASELINES_VERSION } from "./state-baselines"
+import { isIsoDate, STATE_RULES_CHECKED_ON, STATE_RULES_VERSION } from "./state-rules"
+import { RATING_RULES_CHECKED_ON, RATING_RULES_VERSION } from "./rating-rules"
 import { GITHUB_REPO_URL } from "./suggest-fix"
 
 export const SITE_NAME = "NotAQuote.FYI"
@@ -292,15 +292,31 @@ function newest(...dates: string[]): string {
   return [...dates].sort().at(-1) ?? dates[0]
 }
 
+/** The YYYY-MM-DD stamp in a version like "factors-2026-11-15", if it's a real date. */
+function dateFromVersion(version: string): string | undefined {
+  const match = version.match(/(\d{4}-\d{2}-\d{2})$/)
+  return match && isIsoDate(match[1]) ? match[1] : undefined
+}
+
+/**
+ * When this data last changed for sitemap.xml: the check date, or the version
+ * stamp if the file moved later (a derived block, a revision) without a new
+ * source check. Never `new Date()` at build time.
+ */
+function dataDate(checkedOn: string, version: string): string {
+  const stamped = dateFromVersion(version)
+  return stamped ? newest(checkedOn, stamped) : checkedOn
+}
+
 const MANIFEST_DATE = sourceManifest.version.replace(/^manifest-/, "")
 
 /** Every page shows the factor bundle's numbers, so it counts everywhere. */
 export const DATA_DATES = {
-  factors: factorBundle.checkedOn,
-  stateRules: STATE_RULES_CHECKED_ON,
-  ratingRules: RATING_RULES_CHECKED_ON,
-  stateBaselines: STATE_BASELINES_CHECKED_ON,
-  catalog: CATALOG_RETRIEVED_ON,
+  factors: dataDate(factorBundle.checkedOn, factorBundle.version),
+  stateRules: dataDate(STATE_RULES_CHECKED_ON, STATE_RULES_VERSION),
+  ratingRules: dataDate(RATING_RULES_CHECKED_ON, RATING_RULES_VERSION),
+  stateBaselines: dataDate(STATE_BASELINES_CHECKED_ON, STATE_BASELINES_VERSION),
+  catalog: dataDate(CATALOG_RETRIEVED_ON, CATALOG_VERSION),
   sources: MANIFEST_DATE,
 } as const
 
