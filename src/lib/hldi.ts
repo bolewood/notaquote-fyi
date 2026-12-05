@@ -24,24 +24,22 @@ export const HLDI_RATINGS = [
 export type HldiRating = (typeof HLDI_RATINGS)[number]
 
 /**
- * TODO(HLDI): provisional cutoffs, to be checked against HLDI's published
- * ratings. Each band is the highest whole index (100 = an
- * average car) that still gets that rating: 50 or less is substantially
- * better, 51–79 better, 80–122 average, 123–149 worse, 150 or more
- * substantially worse.
+ * HLDI's official bands for relative loss results (100 = average). Each
+ * `below` is exclusive: under 70 is substantially better, 70 to under 80
+ * better, 80 to under 121 average, 121 to under 131 worse, 131 and above
+ * substantially worse. So 120.x is average and 121 is worse.
  */
-export const HLDI_RATING_BANDS: readonly { max: number; rating: HldiRating }[] = [
-  { max: 50, rating: "Substantially better than average" },
-  { max: 79, rating: "Better than average" },
-  { max: 122, rating: "Average" },
-  { max: 149, rating: "Worse than average" },
-  { max: Number.POSITIVE_INFINITY, rating: "Substantially worse than average" },
+export const HLDI_RATING_BANDS: readonly { below: number; rating: HldiRating }[] = [
+  { below: 70, rating: "Substantially better than average" },
+  { below: 80, rating: "Better than average" },
+  { below: 121, rating: "Average" },
+  { below: 131, rating: "Worse than average" },
+  { below: Number.POSITIVE_INFINITY, rating: "Substantially worse than average" },
 ]
 
-/** HLDI's rating for one result. The index is rounded to a whole number first, as HLDI publishes it. */
+/** HLDI's rating for one result. Boundaries use the official exclusive upper cuts, with no rounding. */
 export function hldiRating(index: number): HldiRating {
-  const whole = Math.round(index)
-  return HLDI_RATING_BANDS.find((band) => whole <= band.max)!.rating
+  return HLDI_RATING_BANDS.find((band) => index < band.below)!.rating
 }
 
 // ---------------------------------------------------------------------------
@@ -86,8 +84,8 @@ export const HLDI_COVERAGES: readonly CoverageName[] = [
   {
     key: "bodilyInjury",
     name: "Injuries to others (bodily injury liability)",
-    short: "injury claims",
-    helper: "how often injury claims are filed against this car's drivers, not how much they cost",
+    short: "injury claims to others",
+    helper: "how often injury claims to others are filed against this car's drivers, not how much they cost",
     measures: "frequency",
   },
 ]
@@ -284,9 +282,9 @@ export function priceMeaning(relativity: VehicleRelativity, name: string, bill: 
 
   const liabilityResult =
     has("propertyDamage") && has("bodilyInjury")
-      ? `On the liability side, damage to others and injury claims combine to ${combinedWords(combined.liability)}.`
+      ? `On the liability side, damage to others and injury claims to others combine to ${combinedWords(combined.liability)}.`
       : has("propertyDamage") || has("bodilyInjury")
-        ? `On the liability side, HLDI publishes ${has("propertyDamage") ? "damage to others' property" : "injury claims"} but not ${has("propertyDamage") ? "injury claims" : "damage to others' property"} for ${name}, so we go by that one result: ${combinedWords(combined.liability)}.`
+        ? `On the liability side, HLDI publishes ${has("propertyDamage") ? "damage to others' property" : "injury claims to others"} but not ${has("propertyDamage") ? "injury claims to others" : "damage to others' property"} for ${name}, so we go by that one result: ${combinedWords(combined.liability)}.`
         : `On the liability side, HLDI doesn't publish results for ${name}, so we use its average for this kind of car: ${combinedWords(combined.liability)}.`
   let liabilityCount: string
   if (relativity.liabilityClipped) {
@@ -311,12 +309,12 @@ export function priceMeaning(relativity: VehicleRelativity, name: string, bill: 
 // ---------------------------------------------------------------------------
 // Why one car costs more or less than another, in HLDI's coverages
 
-/** How each coverage reads as a reason: "lower crash-repair losses", "fewer injury claims". */
+/** How each coverage reads as a reason: "lower crash-repair losses", "fewer injury claims to others". */
 export const LOSS_PHRASES: Record<CoverageKey, { lower: string; higher: string }> = {
   collision: { lower: "lower crash-repair losses", higher: "higher crash-repair losses" },
   comprehensive: { lower: "lower non-crash losses", higher: "higher non-crash losses" },
   propertyDamage: { lower: "less damage to others' property", higher: "more damage to others' property" },
-  bodilyInjury: { lower: "fewer injury claims", higher: "more injury claims" },
+  bodilyInjury: { lower: "fewer injury claims to others", higher: "more injury claims to others" },
 }
 
 /**
@@ -384,7 +382,7 @@ export function listWords(items: readonly string[]): string {
 /**
  * HLDI's results in one line, for the What-if panel: "crash repairs 21%
  * better than average, non-crash damage 4% better, damage to others'
- * property 18% better, injury claims filed 24% less often".
+ * property 18% better, injury claims to others filed 24% less often".
  */
 export function hldiShortLine(report: HldiReport): string {
   const parts = report.rows.map((row, index) => {
@@ -464,13 +462,13 @@ export function hldiDataLine(): string | null {
 
 /**
  * Under the ratings legend: how wide "Average" is, worded from
- * HLDI_RATING_BANDS so it follows the cutoffs when HLDI confirms them.
- * With 80–122: "HLDI rates results within about 20% of average as “Average.”"
+ * HLDI_RATING_BANDS so it follows the official cutoffs.
+ * With 80 to under 121: "HLDI rates results within about 20% of average as “Average.”"
  */
 export function averageBandNote(bands: typeof HLDI_RATING_BANDS = HLDI_RATING_BANDS): string {
   const index = bands.findIndex((band) => band.rating === "Average")
-  const lowest = index > 0 ? bands[index - 1].max + 1 : 0
-  const highest = bands[index].max
+  const lowest = index > 0 ? bands[index - 1].below : 0
+  const highest = Number.isFinite(bands[index].below) ? bands[index].below - 1 : bands[index].below
   const nearest5 = (value: number) => Math.round(value / 5) * 5
   const below = nearest5(100 - lowest)
   const above = nearest5(highest - 100)
@@ -480,6 +478,14 @@ export function averageBandNote(bands: typeof HLDI_RATING_BANDS = HLDI_RATING_BA
 
 /** HLDI's wording for what its index compares with: use it, not "an average car". */
 export const HLDI_AVERAGE = "the average passenger vehicle in that model year range"
+
+/** How HLDI asked the site to describe the organization. */
+export const HLDI_ORG =
+  "an independent, nonprofit scientific organization wholly supported by auto insurers and insurance associations"
+
+/** How HLDI asked the site to describe what it publishes. */
+export const HLDI_PUBLISHES =
+  "overall insurance losses, which reflect both the frequency of claims and the average loss payment per claim"
 
 /** HLDI's wording. */
 export const HLDI_FACTORS =

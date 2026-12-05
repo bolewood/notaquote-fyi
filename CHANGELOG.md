@@ -4,6 +4,14 @@ Every release that changes the data or the math goes here, newest first. The sit
 
 Data versions are date-stamped (`factors-YYYY-MM-DD`, `state-rules-YYYY-MM-DD`, `state-baselines-YYYY-MM-DD`, `catalog-YYYY-MM-DD`, `manifest-YYYY-MM-DD`). Annual refreshes are tagged `data-YYYY.MM`.
 
+## 2026-12-05: HLDI review wording and official rating bands
+
+### Site
+- Car-page HLDI ratings now use HLDI's official bands (under 70 substantially better, 70 to under 80 better, 80 to under 121 average, 121 to under 131 worse, 131 and above substantially worse). The previous provisional cuts were 50 / 79 / 122 / 149.
+- On car pages, bodily injury liability copy now says "injury claims to others".
+- The similar-cars list on each car page is the full comparison set for that HLDI class (not a 4+4 slice). Per-coverage ranks that omit a peer without data say so.
+- How the math works and Who made this describe HLDI as "an independent, nonprofit scientific organization wholly supported by auto insurers and insurance associations" that publishes "overall insurance losses, which reflect both the frequency of claims and the average loss payment per claim". The fallback line is now "When HLDI doesn't publish results for a vehicle model".
+
 ## 2026-11-27: HLDI data used under license
 
 ### Site

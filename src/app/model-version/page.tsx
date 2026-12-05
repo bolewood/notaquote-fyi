@@ -18,6 +18,24 @@ type Day = { date: string; items: { title: string; body: React.ReactNode }[] }
 export default function ModelVersionPage() {
   const days: Day[] = [
     {
+      date: longDate("2026-12-05"),
+      items: [
+        {
+          title: "HLDI's official ratings, and a few wording fixes",
+          body: (
+            <p>
+              Car pages now use HLDI&apos;s official bands for relative loss results: under 70 is substantially better than
+              average, 70 to under 80 better, 80 to under 121 average, 121 to under 131 worse, and 131 and above substantially
+              worse. How the math works and Who made this describe HLDI as an independent, nonprofit scientific organization
+              wholly supported by auto insurers and insurance associations, and say it publishes overall insurance losses
+              (claim frequency and the average loss payment per claim). Each car page lists every car in its comparison set,
+              and injury results are worded as injury claims to others.
+            </p>
+          ),
+        },
+      ],
+    },
+    {
       date: longDate("2026-09-23"),
       items: [
         {

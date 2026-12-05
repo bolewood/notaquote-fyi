@@ -10,6 +10,7 @@ import { ratingPhrase } from "@/lib/car-content"
 import { carFigures, carPageFor, MODELS_ENABLED } from "@/lib/car-pages"
 import { differenceWords, estimateDollars, signedDollars } from "@/lib/format"
 import { guideModified, nationalTeenCars, modelsWords, TEEN_CARS_GUIDE, TEEN_COST_GUIDE, teenCarsByGroup, teenCarsHref, teenCarsLead } from "@/lib/guides"
+import { HLDI_ORG } from "@/lib/hldi"
 import { articleJsonLd, GUIDES_IMAGE, pageMetadata } from "@/lib/site-meta"
 import { rankWords, SAME_ORDER_NOTE, tiedAtTop } from "@/lib/state-content"
 import { stateFigures, statePath } from "@/lib/state-pages"
@@ -116,10 +117,10 @@ export default function TeenCarsGuide() {
 
       <h2 id="why">Why some cars cost less</h2>
       <p>
-        Insurers pay out more for some cars than others. The Highway Loss Data Institute (HLDI) publishes how each
+        Insurers pay out more for some cars than others. The Highway Loss Data Institute (HLDI), {HLDI_ORG}, publishes how each
         model&apos;s insurance losses compare with the average passenger vehicle in that model year range, one coverage at a time: crash repairs, non-crash
         damage (theft, weather, fire, vandalism, glass, and animal strikes), and damage to others&apos; property, plus how
-        often injury claims are filed. HLDI rates each one from &ldquo;substantially better than average&rdquo; to
+        often injury claims to others are filed. HLDI rates each one from &ldquo;substantially better than average&rdquo; to
         &ldquo;substantially worse than average&rdquo;.
       </p>
       {cheapFigures && priceyFigures ? (
@@ -130,7 +131,7 @@ export default function TeenCarsGuide() {
                 <Link href={`/cars/${cheapFigures.page.slug}`}>{cheapFigures.page.shortName}</Link>
               </strong>
               : crash repairs {ratingPhrase(cheapFigures.claims.repairs)}; damage to others&apos; property{" "}
-              {ratingPhrase(cheapFigures.claims.damageToOthers)}; injury claims {ratingPhrase(cheapFigures.claims.injuriesToOthers)} (HLDI&apos;s
+              {ratingPhrase(cheapFigures.claims.damageToOthers)}; injury claims to others {ratingPhrase(cheapFigures.claims.injuriesToOthers)} (HLDI&apos;s
               ratings).
             </li>
             <li>
@@ -138,7 +139,7 @@ export default function TeenCarsGuide() {
                 <Link href={`/cars/${priceyFigures.page.slug}`}>{priceyFigures.page.shortName}</Link>
               </strong>
               : crash repairs {ratingPhrase(priceyFigures.claims.repairs)}; damage to others&apos; property{" "}
-              {ratingPhrase(priceyFigures.claims.damageToOthers)}; injury claims {ratingPhrase(priceyFigures.claims.injuriesToOthers)} (HLDI&apos;s
+              {ratingPhrase(priceyFigures.claims.damageToOthers)}; injury claims to others {ratingPhrase(priceyFigures.claims.injuriesToOthers)} (HLDI&apos;s
               ratings).
             </li>
           </ul>
