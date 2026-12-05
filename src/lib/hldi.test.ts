@@ -3,6 +3,8 @@ import test from "node:test"
 import { SERVER_CATALOG } from "./agent-catalog"
 import { carFigures, carPages, MODELS_ENABLED } from "./car-pages"
 import {
+  HLDI_ORG,
+  HLDI_PUBLISHES,
   HLDI_RATING_BANDS,
   hldiDataLine,
   hldiReportDates,
@@ -14,20 +16,28 @@ import {
   shareCounted,
   shareWords,
 } from "./hldi"
+import { carContent } from "./car-content"
 
-test("HLDI's five ratings, with the provisional cutoffs at their edges", () => {
+test("HLDI's five ratings, with the official cutoffs at their edges", () => {
   assert.equal(HLDI_RATING_BANDS.length, 5)
-  assert.equal(hldiRating(50), "Substantially better than average")
-  assert.equal(hldiRating(51), "Better than average")
+  assert.equal(hldiRating(69), "Substantially better than average")
+  assert.equal(hldiRating(69.9), "Substantially better than average")
+  assert.equal(hldiRating(70), "Better than average")
   assert.equal(hldiRating(79), "Better than average")
+  assert.equal(hldiRating(79.9), "Better than average")
   assert.equal(hldiRating(80), "Average")
-  assert.equal(hldiRating(122), "Average")
-  assert.equal(hldiRating(123), "Worse than average")
-  assert.equal(hldiRating(149), "Worse than average")
+  assert.equal(hldiRating(120), "Average")
+  assert.equal(hldiRating(120.9), "Average")
+  assert.equal(hldiRating(121), "Worse than average")
+  assert.equal(hldiRating(130), "Worse than average")
+  assert.equal(hldiRating(130.9), "Worse than average")
+  assert.equal(hldiRating(131), "Substantially worse than average")
+  // Old provisional edges no longer apply.
+  assert.equal(hldiRating(50), "Substantially better than average")
+  assert.equal(hldiRating(51), "Substantially better than average")
+  assert.equal(hldiRating(122), "Worse than average")
+  assert.equal(hldiRating(149), "Substantially worse than average")
   assert.equal(hldiRating(150), "Substantially worse than average")
-  // A middle value is rounded first, so it never falls between bands.
-  assert.equal(hldiRating(79.5), "Average")
-  assert.equal(hldiRating(122.4), "Average")
 })
 
 test("HLDI's percent is 100 minus the index; injury results are how often claims are filed", () => {
@@ -93,15 +103,15 @@ test("a car HLDI publishes without an injury figure says so instead of claiming 
   const f = carFigures(SERVER_CATALOG, "toyota-tacoma")!
   assert.equal(hldiReport(f.page.relativity)!.rows.some((row) => row.key === "bodilyInjury"), false)
   const meaning = priceMeaning(f.page.relativity, "the Tacoma", f.parts)!
-  assert.match(meaning.paragraph, /HLDI publishes damage to others' property but not injury claims for the Tacoma/)
-  assert.doesNotMatch(meaning.paragraph, /injury claims combine/)
+  assert.match(meaning.paragraph, /HLDI publishes damage to others' property but not injury claims to others for the Tacoma/)
+  assert.doesNotMatch(meaning.paragraph, /injury claims to others combine/)
 })
 
 test("the What-if panel's short form: HLDI's line, then ours", { skip: !MODELS_ENABLED }, () => {
   const f = carFigures(SERVER_CATALOG, "subaru-legacy")!
   assert.equal(
     hldiShortLine(hldiReport(f.page.relativity)!),
-    "crash repairs 21% better than average, non-crash damage 4% better, damage to others' property 18% better, and injury claims filed 24% less often",
+    "crash repairs 21% better than average, non-crash damage 4% better, damage to others' property 18% better, and injury claims to others filed 24% less often",
   )
   assert.equal(
     priceMeaning(f.page.relativity, "it", null)!.short,
@@ -159,6 +169,55 @@ test("a coverage HLDI doesn't publish shows an Insufficient data chip", { skip: 
 test("the legend's note on 'Average' follows the cutoffs", async () => {
   const { averageBandNote } = await import("./hldi")
   assert.equal(averageBandNote(), "HLDI rates results within about 20% of average as “Average.”")
-  const other = HLDI_RATING_BANDS.map((band) => (band.rating === "Better than average" ? { ...band, max: 69 } : band))
+  const other = HLDI_RATING_BANDS.map((band) => (band.rating === "Better than average" ? { ...band, below: 69 } : band))
   assert.equal(averageBandNote(other), "HLDI rates results from about 30% better to about 20% worse than average as “Average.”")
+})
+
+test("the Legacy Why section names injury claims to others, and lists every comparison car", { skip: !MODELS_ENABLED }, async () => {
+  const f = carFigures(SERVER_CATALOG, "subaru-legacy")!
+  const content = carContent(f)
+  assert.match(content.hldi!.intro, /76 for injury claims to others/)
+  assert.deepEqual(
+    content.hldi!.rows.map((row) => row.peers),
+    [
+      "best of the 9 midsize four-door cars we compare",
+      "4th best of the 9 midsize four-door cars we compare",
+      "best of the 9 midsize four-door cars we compare",
+      "best of the 8 midsize four-door cars we compare that have this result (one of the 9 has none)",
+    ],
+  )
+  assert.equal(content.similarHeading, "The 9 midsize four-door cars we compare")
+  assert.equal(content.similar.length, 9)
+  assert.deepEqual(
+    content.similar.map((car) => car.slug),
+    [
+      null,
+      "hyundai-ioniq-6",
+      "volkswagen-jetta",
+      "honda-accord",
+      "toyota-camry",
+      "hyundai-sonata",
+      "chevrolet-malibu",
+      "kia-k5",
+      "nissan-altima",
+    ],
+  )
+})
+
+test("methodology and About use HLDI's requested description", async () => {
+  const { createElement } = await import("react")
+  const { renderToStaticMarkup } = await import("react-dom/server")
+  const MethodologyPage = (await import("../app/methodology/page")).default
+  const AboutPage = (await import("../app/about/page")).default
+  const decode = (html: string) => html.replace(/&#x27;|&apos;|&#39;/g, "'")
+  const methodology = decode(renderToStaticMarkup(createElement(MethodologyPage)))
+  const about = decode(renderToStaticMarkup(createElement(AboutPage)))
+  for (const html of [methodology, about]) {
+    assert.match(html, new RegExp(HLDI_ORG.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
+    assert.match(html, new RegExp(HLDI_PUBLISHES.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")))
+    assert.doesNotMatch(html, /insurance-industry research group/)
+    assert.doesNotMatch(html, /how much insurers pay out/)
+  }
+  assert.match(methodology, /When HLDI doesn't publish results for a vehicle model/)
+  assert.doesNotMatch(methodology, /When HLDI doesn't publish a model,/)
 })

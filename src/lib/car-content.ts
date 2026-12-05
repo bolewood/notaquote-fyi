@@ -108,8 +108,8 @@ export const CLOSE_TO_AVERAGE = "its losses are close to the average passenger v
 /**
  * Why, in one clause, in HLDI's coverages and from the car's own factors (so
  * it can't contradict the dollar gap): "because of lower crash-repair losses
- * and fewer injury claims", "higher crash-repair losses outweigh fewer injury
- * claims".
+ * and fewer injury claims to others", "higher crash-repair losses outweigh fewer injury
+ * claims to others".
  */
 export function becauseWords(f: CarFigures): string {
   const { ups, downs } = lossPushesVsAverage(f.page.relativity, true, { damage: 3, liability: 3 })
@@ -384,6 +384,9 @@ function gapWords(delta: number, base: number): string {
 }
 
 function similarHeading(f: CarFigures): string {
+  const of = f.groupRank.of
+  const group = peerGroupWords(f)
+  if (of >= 2) return `The ${of} ${group} we compare`
   if (f.similar.basis === "segment" && f.page.segment) return `Similar ${segmentWords(f.page.segment)}`
   return f.page.classLabel ? `Similar ${lowerFirst(f.page.classLabel)}s` : "Similar cars"
 }
@@ -426,9 +429,11 @@ function hldiContent(f: CarFigures): CarContent["hldi"] {
     collision: "crash repairs",
     comprehensive: "non-crash damage",
     propertyDamage: "damage to others' property",
-    bodilyInjury: "injury claims",
+    bodilyInjury: "injury claims to others",
   }
   const scores = `${listWords(report.rows.map((row) => `${row.index} for ${indexWords[row.key]}`))}.`
+  const group = peerGroupWords(f)
+  const groupOf = f.groupRank.of
   return {
     heading: `What HLDI reports (${report.modelYears} models, all drivers combined)`,
     intro: `${intro} ${scores}`,
@@ -446,12 +451,19 @@ function hldiContent(f: CarFigures): CarContent["hldi"] {
       }
       const rank = f.coverageRanks[row.key]
       const place = rank ? (rank.rank === 1 ? "best" : rank.rank === rank.of ? "worst" : `${ordinal(rank.rank)} best`) : null
+      const withoutResult = rank && groupOf > rank.of ? groupOf - rank.of : 0
+      const peers =
+        rank && place
+          ? withoutResult === 0
+            ? `${place} of the ${rank.of} ${group} we compare`
+            : `${place} of the ${rank.of} ${group} we compare that have this result (${withoutResult === 1 ? "one of the " + groupOf + " has none" : withoutResult + " of the " + groupOf + " have none"})`
+          : ""
       return {
         name: row.name,
         helper: row.helper,
         rating: row.rating as HldiRating | "Insufficient data",
         percent: row.percent,
-        peers: rank && place ? `${place} of the ${rank.of} ${peerGroupWords(f)} we compare` : "",
+        peers,
       }
     }),
     missing:

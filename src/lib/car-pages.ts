@@ -145,7 +145,7 @@ export type ClaimsSummary = {
   nonCrash: HldiRating | null
   /** Damage to others' property (property damage liability): overall losses. */
   damageToOthers: HldiRating | null
-  /** Injuries to others (bodily injury liability): how often injury claims are filed, not how much they cost. */
+  /** Injuries to others (bodily injury liability): how often injury claims to others are filed, not how much they cost. */
   injuriesToOthers: HldiRating | null
   /** The HLDI series we matched, like "Toyota RAV4 4dr". */
   series: string[]
@@ -248,6 +248,7 @@ export type CarFigures = {
   otherDrivers: { ages: string; estimate: Estimate }[]
   /** Where the car ranks by price among its similar cars (1 = least), including itself. */
   groupRank: { rank: number; of: number }
+  /** Every similar car we compare, cheaper then pricier; the page lists all of them. */
   similar: { cheaper: SimilarCar[]; pricier: SimilarCar[]; basis: "segment" | "class" }
   /**
    * For each HLDI coverage, where this car's result ranks among the similar
@@ -411,11 +412,9 @@ export function carFigures(catalog: VehicleCatalog, slug: string): CarFigures | 
   const cheaper = pool
     .filter((item) => item.likely < own.adult.likely)
     .sort((left, right) => right.likely - left.likely)
-    .slice(0, 4)
   const pricier = pool
     .filter((item) => item.likely >= own.adult.likely)
     .sort((left, right) => left.likely - right.likely)
-    .slice(0, 4)
 
   // HLDI's own results, coverage by coverage, against the same similar cars.
   const peerPages = [page, ...(basis === "segment" ? segment : others.filter((item) => page.facts.classId !== null && item.other.facts.classId === page.facts.classId)).map((item) => item.other)]

@@ -6,7 +6,7 @@ import { FactorTables } from "@/components/factor-tables"
 import { RecordTrustView } from "@/components/record-trust-view"
 import { TrustArticle } from "@/components/trust-article"
 import { DATA_UPDATED, MODEL_VERSION, SOURCE_COUNT } from "@/lib/copy"
-import { HLDI_FACTORS, OLDER_REPORTS } from "@/lib/hldi"
+import { HLDI_AVERAGE, HLDI_FACTORS, HLDI_ORG, HLDI_PUBLISHES, OLDER_REPORTS } from "@/lib/hldi"
 import { HldiCredit } from "@/components/hldi-credit"
 import { estimate, FACTOR_BUNDLE, formatDollars, typicalStart } from "@/lib/factor-engine"
 import { estimateDollars, rangeDollars } from "@/lib/format"
@@ -132,9 +132,9 @@ export default function MethodologyPage() {
 
       <h3 id="the-car" className="scroll-mt-4">The car</h3>
       <p>
-        <strong>In short:</strong> an insurance-industry research group, the Highway Loss Data Institute (HLDI), publishes
-        how much insurers pay out for each car model compared with the average passenger vehicle in that model year range. Cars with higher losses cost more to
-        insure, so we move the price up or down to match. These are loss results, not prices.
+        <strong>In short:</strong> the Highway Loss Data Institute (HLDI), {HLDI_ORG}, publishes {HLDI_PUBLISHES}, for each
+        car model compared with {HLDI_AVERAGE}. Cars with higher losses cost more to insure, so we move the price up or down to
+        match. These are loss results, not prices.
       </p>
 
       {/* What HLDI publishes, in its own box so its wording can be updated on its own. */}
@@ -183,10 +183,10 @@ export default function MethodologyPage() {
         </li>
       </ul>
       <p>
-        When HLDI doesn&apos;t publish a model, we use HLDI&apos;s average for that kind of car (small SUV, midsize car, and
-        so on), from that report for 2020 and newer models, or from the 2020–22 report for earlier years where HLDI
-        doesn&apos;t publish class averages, and widen the range. That&apos;s the &ldquo;Why&rdquo; you see when you tap a
-        car on the Compare page.
+        When HLDI doesn&apos;t publish results for a vehicle model, we use HLDI&apos;s average for that kind of car (small SUV,
+        midsize car, and so on), from that report for 2020 and newer models, or from the 2020–22 report for earlier years
+        where HLDI doesn&apos;t publish class averages, and widen the range. That&apos;s the &ldquo;Why&rdquo; you see when you
+        tap a car on the Compare page.
       </p>
       <HldiCredit />
 

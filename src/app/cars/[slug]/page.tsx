@@ -174,7 +174,7 @@ function SimilarList({
   thisPhoto: ReturnType<typeof carPhoto>
 }) {
   return (
-    <ul className="divide-y divide-border/70 border-y border-border/70">
+    <ul className="divide-y divide-border/70 border-y border-border/70" data-shared="">
       {cars.map((car) =>
         car.slug ? (
           <li key={car.slug}>

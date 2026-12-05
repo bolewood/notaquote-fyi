@@ -146,10 +146,10 @@ test("phrases every car shares are dropped from the compare table", () => {
   assert.deepEqual(
     distinctReasons([
       ["higher crash-repair losses", "newer, costs more to replace"],
-      ["fewer injury claims", "newer, costs more to replace"],
+      ["fewer injury claims to others", "newer, costs more to replace"],
       ["newer, costs more to replace"],
     ]),
-    ["higher crash-repair losses", "fewer injury claims", "about average"],
+    ["higher crash-repair losses", "fewer injury claims to others", "about average"],
   )
   assert.deepEqual(distinctReasons([["newer, costs more to replace"]]), ["newer, costs more to replace"])
   assert.deepEqual(distinctReasons([[], []]), ["about average", "about average"])

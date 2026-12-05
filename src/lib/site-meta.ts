@@ -327,13 +327,13 @@ export const DATA_DATES = {
  */
 export const HOME_CONTENT_UPDATED = "2026-11-11"
 export const STATE_PAGES_CONTENT_UPDATED = "2026-11-15"
-export const CAR_PAGES_CONTENT_UPDATED = "2026-11-05"
-export const GUIDES_CONTENT_UPDATED = "2026-11-15"
+export const CAR_PAGES_CONTENT_UPDATED = "2026-12-05"
+export const GUIDES_CONTENT_UPDATED = "2026-12-05"
 /** The /about page: who made the site and what they promise. A change to a promise bumps this. */
-export const ABOUT_CONTENT_UPDATED = "2026-11-05"
+export const ABOUT_CONTENT_UPDATED = "2026-12-05"
 
 /** How it works (/methodology): its explanations, not just the numbers it shows. */
-export const METHODOLOGY_CONTENT_UPDATED = "2026-11-27"
+export const METHODOLOGY_CONTENT_UPDATED = "2026-12-05"
 /** The source and license pages (/sources, /data-licenses): their words, credits, and terms. */
 export const SOURCES_CONTENT_UPDATED = "2026-11-27"
 /** What this site is (and isn't) (/disclaimer). */

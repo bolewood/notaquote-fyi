@@ -1549,7 +1549,7 @@ function rangePoints(
       [target, scenario.year],
     ] as const) {
       if (relativity.level === "class") {
-        add(`HLDI doesn't publish loss results for that exact model, so we used the average for its kind (${lowerFirst(relativity.label)}).`)
+        add(`HLDI doesn't publish results for that vehicle model, so we used the average for its kind (${lowerFirst(relativity.label)}).`)
       }
       if (relativity.level === "unknown") {
         add("We couldn't tell what kind of vehicle that is, so we treated it as an average one.")

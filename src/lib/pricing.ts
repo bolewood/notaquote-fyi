@@ -216,7 +216,7 @@ export function lossPushesVsAverage(
 /**
  * Why a car swap moves the price, with the pushes in both directions named
  * honestly, in HLDI's coverages: "higher crash-repair losses, partly offset
- * by fewer injury claims". The reasons that agree with the overall
+ * by fewer injury claims to others". The reasons that agree with the overall
  * direction come first.
  */
 export function carSwapWords(from: VehicleRelativity, to: VehicleRelativity, hasDamageCover: boolean, amount: number): string {
@@ -470,7 +470,7 @@ export const REASON = {
 /**
  * Short phrases for why a car sits where it does, compared with an average
  * car, biggest first, in HLDI's coverages: "higher crash-repair losses",
- * "fewer injury claims" (at most three).
+ * "fewer injury claims to others" (at most three).
  * `hasDamageCover` is false for liability-only coverage, where repair costs
  * and the car's age don't matter. A typical start already assumes an
  * 8–12-year-old car, so newer cars cost more to replace and older ones less.
